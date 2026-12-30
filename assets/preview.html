@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steam 展柜 · 本地模拟</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1015;color:#d7e0eb;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
+header{padding:13px 3.5vw;background:#161c24;border-bottom:1px solid #35414d;display:flex;gap:9px 20px;align-items:center;flex-wrap:wrap}
+strong{font-size:15px;color:#fff}em{font-style:normal;color:#99deff;letter-spacing:1px;font-weight:600}
+button{border:1px solid #405263;background:#222f3c;color:#d7e0eb;padding:7px 12px;cursor:pointer;border-radius:5px;font:inherit}
+button[aria-pressed=true]{background:#b9e4ff;color:#142432;border-color:transparent}
+.controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto}
+#detail,footer{font-size:13px;color:#9aafc1;padding:10px 3.5vw}#detail{display:flex;gap:4px 18px;flex-wrap:wrap}
+#detail b{color:#e9f4ff}#scroll{overflow:auto;width:100%;background:#07090c;border-block:1px solid #303640}
+#space{margin:auto;position:relative;overflow:hidden}#scene{position:absolute;transform-origin:0 0;overflow:hidden;isolation:isolate}
+#scene>*{position:absolute}#background{pointer-events:none;display:block;object-fit:fill}
+#nav{inset:0 0 auto;height:104px;background:#171d25;color:#dcdedf;display:flex;gap:28px;align-items:center;font-size:16px}
+#nav b{font-size:24px;letter-spacing:3px}#nav i{color:#49bfff;font-style:normal;border-bottom:3px solid}
+.glass{background:rgb(0 0 0 / var(--opacity));backdrop-filter:blur(var(--blur))}
+#identity{display:flex;gap:26px;padding:22px 24px;height:190px;width:976px}
+#avatar{display:grid;place-items:center;width:146px;height:146px;border:2px solid #87bace;background:linear-gradient(145deg,#253f55,#141f2b);color:#83a4bd;font-size:49px}
+#identity h2{font-size:25px;font-weight:400;margin:0 0 12px;color:white;max-width:434px;overflow-wrap:anywhere}
+small{color:#afbbca;font-size:14px}
+#sidebar{width:272px;padding:22px 17px;color:#cad5db;font-size:17px}
+#sidebar div{padding:12px 0}#sidebar b{font-size:20px;color:#62c9f6;font-weight:400}
+#sidebar hr{border:none;border-top:1px solid #ffffff1c;margin:22px 0}
+#showcase{padding:8px 11px;font-size:17px;color:white}#art{display:flex;align-items:start;position:absolute;left:11px;top:44px}
+#art img{display:block;outline:1px solid #ffffff1a}#note{font-size:13px;color:#bbcfdb;margin-top:12px}
+footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}#error{color:#ffb097}input{vertical-align:middle}
+</style></head>
+<body>
+<header><em>本地模拟 · 未部署</em><strong id="title"></strong>
+<div class="controls"><button id="fit" aria-pressed="true">整页适应窗口</button><button id="native" aria-pressed="false">原大 100%</button>
+<button id="full" aria-pressed="true">目标尺寸</button><button id="small" aria-pressed="false">模拟限高 630</button></div></header>
+<div id="detail"><b id="sizes"></b><span id="info"></span><span id="cost"></span><span id="error" role="alert"></span></div>
+<div id="scroll"><div id="space"><div id="scene">
+<div id="nav"><b>STEAM</b>商店 <i>社区</i> 聊天　客服</div>
+<section id="identity" class="glass"><div id="avatar">◇</div><div><h2 id="profile"></h2><small>个人资料布局示意</small></div></section>
+<aside id="sidebar" class="glass"><b>当前在线</b><hr><div>徽章</div><div>游戏</div><div>库存</div><div>截图</div><div>艺术作品</div><div>好友</div><hr><small id="theme"></small></aside>
+<section id="showcase" class="glass"><span id="kind"></span><div id="art"></div></section>
+</div></div></div>
+<footer><span>缩放、限高和面板仅用于本地对照。实际布局以访客页为准。<span id="hint"></span></span>
+<label id="offset" hidden>背景时间 <input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="调整背景播放位置"> <output id="elapsed"></output></label></footer>
+<script type="application/json" id="data">__PAYLOAD__</script>
+<script>
+"use strict";
+const p=JSON.parse(document.getElementById('data').textContent), el=id=>document.getElementById(id);
+const label=(id,t)=>el(id).textContent=t;
+let fit=true, small=false;
+const [bw,bh]=p.background_size,[x,y]=p.origin;
+const natural=Math.max(1260,bw,2*Math.abs(x-bw/2)+120,2*(x-bw/2+p.width+345));
+const X=Math.round((natural-bw)/2+x),Y=Math.max(256,y)+104;
+const scene=el('scene');
+function place(node,left,top,w,h){Object.assign(node.style,{left:left+'px',top:top+'px',width:w+'px',height:h+'px'})}
+function fail(){label('error','媒体无法解码，请核对文件或使用支持其编码的浏览器。')}
+const media=document.createElement(p.video?'video':'img');
+media.id='background';media.onerror=fail;
+if(p.video){
+  media.muted=media.defaultMuted=media.autoplay=media.loop=media.playsInline=true;
+  el('offset').hidden=false;
+  media.onloadedmetadata=()=>{el('seek').max=Number.isFinite(media.duration)?media.duration:1};
+  media.ontimeupdate=()=>{el('seek').value=media.currentTime;label('elapsed',media.currentTime.toFixed(1)+' s')};
+  el('seek').oninput=()=>{media.currentTime=Number(el('seek').value);media.play().catch(fail)};
+}
+media.src=p.bg;scene.prepend(media);
+scene.style.backgroundColor=p.fill;scene.style.setProperty('--opacity',p.opacity);
+scene.style.setProperty('--blur',p.blur+'px');
+place(media,X-x,Y-y,bw,bh);
+el('nav').style.paddingLeft=Math.max(16,X-12)+'px';
+place(el('identity'),X-22,Y-230,976,170);
+label('title',p.name);label('profile',p.name);
+label('info',p.bgname+'   ·   '+(p.video?'动态':'静态')+'背景   ·   '+p.status);
+label('theme',p.theme+' · 仅模拟');
+label('cost',p.bytes.map(n=>(n/1e6).toFixed(2)+' MB').join(' + '));
+label('kind',p.layout==='featured'?'精选艺术作品':'艺术作品展柜');
+label('hint',p.video?'背景与展柜独立播放，可拖动时间轴检查错帧。':'');
+el('small').hidden=p.layout!=='featured'||p.height<=630;
+el('art').style.gap=p.gap+'px';
+const pictures=p.art.map((src,i)=>{const img=new Image();img.alt=i?'右图':'主图';img.onerror=fail;img.src=src;el('art').appendChild(img);return img});
+function layout(){
+  const ratio=small?Math.min(630/p.height,1):1;
+  const h=Math.round(p.height*ratio),w=Math.floor(p.width*ratio);
+  const height=Math.max(Y+h+52,Y-y+bh,Y+570);
+  place(scene,0,0,natural,height);
+  place(el('showcase'),X-11,Y-44,p.width+22,h+56);
+  place(el('sidebar'),X+665,Y-44,272,Math.max(532,h+56));
+  el('art').style.width=p.width+'px';el('art').style.justifyContent='center';
+  pictures.forEach((img,i)=>{img.width=Math.floor(p.cuts[i][2]*ratio);img.height=h});
+  label('sizes',(p.animated?'GIF':'PNG')+'   '+(p.gap?p.cuts[0][2]+' + '+p.gap+' 间隙 + '+p.cuts[1][2]:w)+' × '+h+' px');
+  const scale=fit?Math.min(1,el('scroll').clientWidth/natural,Math.max(360,innerHeight-el('scroll').offsetTop-60)/height):1;
+  scene.style.transform='scale('+scale+')';
+  el('space').style.width=Math.ceil(natural*scale)+'px';el('space').style.height=Math.ceil(height*scale)+'px';
+  el('scroll').scrollLeft=Math.max(0,(natural*scale-el('scroll').clientWidth)/2);
+  for(const [id,state] of Object.entries({fit,native:!fit,full:!small,small}))el(id).setAttribute('aria-pressed',String(state));
+}
+el('fit').onclick=()=>{fit=true;layout()};el('native').onclick=()=>{fit=false;layout()};
+el('small').onclick=()=>{small=true;layout()};el('full').onclick=()=>{small=false;layout()};
+addEventListener('resize',layout);layout();
+</script></body></html>

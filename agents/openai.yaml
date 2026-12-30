@@ -1,0 +1,4 @@
+interface:
+  display_name: "Steam 展柜设计"
+  short_description: "从图片或主题匹配全店背景，制作静态或动态展柜并先预览再部署"
+  default_prompt: "请用 $steam-profile-showcase 根据我的图片或主题制作 Steam 展柜，先给我看完整主页预览，等我确认后再部署。"

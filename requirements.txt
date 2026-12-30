@@ -1,0 +1,9 @@
+# Core rendering and visual ranking
+Pillow>=10.4,<14
+numpy>=1.24.4,<3
+
+# GIF encoding and the offline test suite
+scipy>=1.10.1,<2
+
+# Video backgrounds (WebM / MP4)
+av>=12.3,<19
