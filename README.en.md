@@ -1,5 +1,7 @@
 # Steam Profile Showcase
 
+[![MITNC-1.0 - No Claude](https://img.shields.io/badge/MITNC--1.0-No%20Claude-red.svg)](LICENSE)
+
 [中文](README.md) · [Skill instructions](SKILL.md) · [MITNC-1.0](LICENSE)
 
 Build Steam profile artwork from an image, match it to a Points Shop background, and inspect the composition before publishing. Use the Python tools directly or let Codex plan the layout from an image or theme.

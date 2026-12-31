@@ -1,5 +1,7 @@
 # Steam Profile Showcase
 
+[![MITNC-1.0 - No Claude](https://img.shields.io/badge/MITNC--1.0-No%20Claude-red.svg)](LICENSE)
+
 [English](README.en.md) · [运行离线示例](#运行离线示例) · [在 Codex 中使用](#在-codex-中使用) · [制作自己的展柜](#制作自己的展柜) · [MITNC-1.0](LICENSE)
 
 用一张图做 Steam 个人资料艺术作品展柜。工具会从点数商店的公开背景中筛选候选，把作品对准背景上的实际位置，导出 PNG 或循环 GIF。打开本地 HTML 就能检查整页效果，包括展柜外侧的背景、右栏和主副图之间的间隙。
