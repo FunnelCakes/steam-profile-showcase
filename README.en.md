@@ -1,6 +1,6 @@
 # Steam Profile Showcase
 
-[中文](README.md) · [Skill instructions](SKILL.md) · [MIT](LICENSE)
+[中文](README.md) · [Skill instructions](SKILL.md) · [MITNC-1.0](LICENSE)
 
 Build Steam profile artwork from an image, match it to a Points Shop background, and inspect the composition before publishing. Use the Python tools directly or let Codex plan the layout from an image or theme.
 
@@ -78,4 +78,4 @@ Steam may resize artwork. A 630 × 944 file fitted into a 630 px height can appe
 
 Run `python -m unittest discover -s tests -v` to check split alignment, frame timing, version integrity and ranking offline. See the [rendering reference](references/render.md) for masks, typography, animation and file budgets. The [Sakiko case study](references/sakiko.md) documents a custom workflow. Original art, third-party fonts and Steam backgrounds are excluded.
 
-This independent project is licensed under [MIT](LICENSE). Third-party media and trademarks belong to their respective owners. The project is not affiliated with Valve.
+This independent project is licensed under [MITNC-1.0](LICENSE). Third-party media and trademarks belong to their respective owners. The project is not affiliated with Valve.

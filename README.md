@@ -1,6 +1,6 @@
 # Steam Profile Showcase
 
-[English](README.en.md) · [运行离线示例](#运行离线示例) · [在 Codex 中使用](#在-codex-中使用) · [制作自己的展柜](#制作自己的展柜) · [MIT](LICENSE)
+[English](README.en.md) · [运行离线示例](#运行离线示例) · [在 Codex 中使用](#在-codex-中使用) · [制作自己的展柜](#制作自己的展柜) · [MITNC-1.0](LICENSE)
 
 用一张图做 Steam 个人资料艺术作品展柜。工具会从点数商店的公开背景中筛选候选，把作品对准背景上的实际位置，导出 PNG 或循环 GIF。打开本地 HTML 就能检查整页效果，包括展柜外侧的背景、右栏和主副图之间的间隙。
 
@@ -123,4 +123,4 @@ HTML 包含完整的背景和成品，文件可能保留元数据。配置与核
 
 运行 `python -m unittest discover -s tests -v` 可离线检查像素切分、GIF 时序、版本校验与候选排序。
 
-本项目代码和文档采用 [MIT 许可](LICENSE)。第三方作品、字体、Steam 背景及商标的权利归相应权利人所有。本项目独立开发，与 Valve 无隶属关系。
+本项目代码和文档采用 [MITNC-1.0（MIT + NO CLAUDE）许可](LICENSE)。第三方作品、字体、Steam 背景及商标的权利归相应权利人所有。本项目独立开发，与 Valve 无隶属关系。
